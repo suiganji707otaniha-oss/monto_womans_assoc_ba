@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>翠巖寺女性会 会務資料作成ツール</title>
+<style>
+  :root {
+    --ink: #222;
+    --muted: #667085;
+    --line: #cfd6df;
+    --soft: #f6f7f9;
+    --paper: #fff;
+    --accent: #526c58;
+    --accent2: #7d8f75;
+    --danger: #9b3b3b;
+  }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: #eef1ef;
+    line-height: 1.65;
+  }
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 22px 18px 48px;
+  }
+  header.app-header {
+    background: linear-gradient(135deg, #ffffff, #edf3ef);
+    border: 1px solid #d9e1dc;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 10px 28px rgba(30,40,35,.08);
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 25px;
+    letter-spacing: .06em;
+  }
+  .lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .panel, .preview-card {
+    background: #fff;
+    border: 1px solid #dfe5e1;
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(30,40,35,.07);
+  }
+  .panel {
+    padding: 16px;
+    position: sticky;
+    top: 14px;
+    max-height: calc(100vh - 28px);
+    overflow: auto;
+  }
+  .preview-card {
+    padding: 18px;
+  }
+  h2 {
+    margin: 18px 0 10px;
+    font-size: 17px;
+    border-left: 5px solid var(--accent);
+    padding-left: 10px;
+  }
+  h2:first-child { margin-top: 0; }
+  h3 {
+    margin: 14px 0 8px;
+    font-size: 15px;
+    color: #2f4435;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #34443a;
+    margin: 9px 0 4px;
+  }
+  input, textarea, select, button {
+    font: inherit;
+  }
+  input, textarea, select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 9px;
+    background: #fff;
+  }
+  textarea { min-height: 76px; resize: vertical; overflow: hidden; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .help {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,.12);
+  }
+  button.secondary { background: #59656e; }
+  button.light { background: #e8ece8; color: #26372d; box-shadow: none; border: 1px solid #d7ded8; }
+  button.danger { background: var(--danger); }
+  button.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 12px;
+  }
+  .mini-table th, .mini-table td {
+    border: 1px solid #dde3df;
+    padding: 5px;
+    vertical-align: top;
+  }
+  .mini-table th { background: #f2f5f2; color: #314137; }
+  .mini-table input, .mini-table textarea, .mini-table select {
+    border-radius: 6px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  .mini-table textarea { min-height: 72px; resize: vertical; }
+  #eventEditor { min-width: 860px; }
+  #eventEditor textarea { min-height: 82px; line-height: 1.5; }
+  #eventEditor input[type="date"] { min-width: 120px; }
+  #eventEditor input:not([type="date"]) { min-width: 78px; }
+  .table-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .indent-line { padding-left: 1.5em; display: inline-block; }
+  .checkline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  .checkline input { width: auto; }
+  .print-tools {
+    background: #f7f9f7;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #dfe6e0;
+    margin-bottom: 14px;
+  }
+  .paper {
+    width: 210mm;
+    min-height: 297mm;
+    box-sizing: border-box;
+    background: var(--paper);
+    margin: 0 auto 16px;
+    padding: 18mm 16mm 16mm;
+    color: #111;
+    box-shadow: 0 8px 26px rgba(0,0,0,.12);
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .paper h2 {
+    border: 0;
+    padding: 0;
+    text-align: center;
+    font-size: 20px;
+    letter-spacing: .08em;
+    margin: 0 0 6mm;
+    color: #111;
+  }
+  .paper .subhead {
+    text-align: right;
+    margin: 0 0 9mm;
+    font-size: 14px;
+  }
+  .meeting-meta {
+    width: 74mm;
+    margin: 0 0 12mm auto;
+    font-size: 15px;
+  }
+  .agenda-list {
+    counter-reset: agenda;
+    padding-left: 0;
+    margin: 0;
+  }
+  .agenda-item {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 5px;
+    margin: 0 0 5mm;
+  }
+  .agenda-number { text-align: right; }
+  .agenda-title { font-weight: bold; }
+  .agenda-body { white-space: pre-wrap; padding-left: 2em; }
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12.8px;
+    line-height: 1.45;
+  }
+  .report-table th, .report-table td {
+    border: 1.2px solid #111;
+    padding: 4px 5px;
+    vertical-align: top;
+    min-height: 18px;
+    word-break: break-word;
+  }
+  .report-table th {
+    text-align: center;
+    font-weight: bold;
+  }
+  .report-table .center { text-align: center; }
+  .notes-block {
+    margin-top: 9mm;
+    white-space: pre-wrap;
+    font-size: 14px;
+  }
+  .signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18mm;
+    margin-top: 9mm;
+    font-size: 14px;
+  }
+  .signature-line { margin: 4px 0; }
+  .hidden-print { display: none !important; }
+  .status {
+    color: var(--accent);
+    font-size: 13px;
+    min-height: 1.5em;
+  }
+  .file-input { display: none; }
+  @media (max-width: 1060px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel { position: static; max-height: none; }
+    .paper { width: 100%; min-height: auto; }
+  }
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  @media print {
+    body { background: #fff; }
+    .app-header, .panel, .print-tools { display: none !important; }
+    .app-shell { max-width: none; padding: 0; margin: 0; }
+    .layout { display: block; }
+    .preview-card { border: 0; box-shadow: none; padding: 0; }
+    .paper {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .paper:last-child { page-break-after: auto; break-after: auto; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <h1>翠巖寺女性会 会務資料作成ツール</h1>
+    <p class="lead">会議レジュメと行事一覧を入力だけで作成できます。保存データはこのブラウザ内に残せます。JSONファイルとして書き出せば、別のパソコンでも読み込めます。</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>基本情報</h2>
+      <div class="row">
+        <div>
+          <label>年度</label>
+          <select id="fiscalReiwa"></select>
+        </div>
+        <div>
+          <label>表示する年度名</label>
+          <input id="fiscalLabel" value="令和8年度">
+        </div>
+      </div>
+      <label>会の名称</label>
+      <input id="orgName" value="翠巖寺女性会">
+      <label>会議名</label>
+      <input id="meetingTitle" value="役員会次第">
+      <div class="row">
+        <div>
+          <label>会議日</label>
+          <input id="meetingDate" type="date">
+        </div>
+        <div>
+          <label>開始時刻</label>
+          <input id="meetingTime" value="19:00">
+        </div>
+      </div>
+      <label>会場</label>
+      <input id="place" value="翠巖寺本堂">
+
+      <h2>会議レジュメ</h2>
+      <div class="btns">
+        <button class="light" type="button" onclick="addAgenda()">項目を追加</button>
+        <button class="light" type="button" onclick="resetAgenda()">見本に戻す</button>
+      </div>
+      <table class="mini-table" id="agendaEditor">
+        <thead><tr><th style="width:34px">順</th><th>見出し</th><th>内容</th><th style="width:58px">操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>行事一覧</h2>
+      <div class="row">
+        <div>
+          <label>報告期間開始</label>
+          <input id="periodStart" type="date">
+        </div>
+        <div>
+          <label>報告期間終了</label>
+          <input id="periodEnd" type="date">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="light" type="button" onclick="addEvent()">行を追加</button>
+        <button class="light" type="button" onclick="sortEventsAndRender()">日付順に並び替え</button>
+        <button class="light" type="button" onclick="makeRowsFromPeriod()">期間の日付を作成</button>
+        <button class="light" type="button" onclick="resetEvents()">見本に戻す</button>
+      </div>
+      <div class="help">日付を入れると曜日は自動で入ります。「期間の日付を作成」は、開始日から終了日までを1日ずつ追加します。</div>
+      <div class="table-scroll">
+        <table class="mini-table" id="eventEditor">
+          <thead><tr><th style="width:120px">日付</th><th style="width:36px">曜</th><th style="width:82px">時間</th><th style="width:220px">行事</th><th style="width:180px">参加者</th><th style="width:180px">備考</th><th style="width:58px">操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h2>下部記載</h2>
+      <label>役員選挙等の結果</label>
+      <textarea id="electionText">令和8年度役員選挙結果
+翠巖寺女性会役員
+会長（　　　　　）
+副会長・会計（　　　　　）
+副会長（　　　　　）</textarea>
+      <div class="row">
+        <div>
+          <label>組女性会役員</label>
+          <input id="kumiOfficerTitle" value="長浜第13組女性会役員">
+        </div>
+        <div>
+          <label>組女性会役員の任期</label>
+          <input id="kumiOfficerTerm" value="任期　令和8年7月1日〜令和10年6月30日">
+        </div>
+      </div>
+      <label>組女性会役員の氏名欄</label>
+      <textarea id="kumiOfficerNames">（　　　　　）
+（　　　　　）</textarea>
+      <label>敬称略欄</label>
+      <textarea id="namesText">（敬称略）
+１組役員　（　　　　　）
+２組役員　（　　　　　）
+３組役員　（　　　　　）</textarea>
+      <label>確認事項</label>
+      <textarea id="confirmText">御講当番は、（　　）組です。</textarea>
+
+      <h2>保存と読み込み</h2>
+      <div class="btns">
+        <button type="button" onclick="saveLocal()">このブラウザに保存</button>
+        <button class="secondary" type="button" onclick="loadLocal()">保存データを読み込み</button>
+        <button class="light" type="button" onclick="downloadJson()">JSONを書き出し</button>
+        <button class="light" type="button" onclick="document.getElementById('jsonFile').click()">JSONを読み込み</button>
+        <input id="jsonFile" class="file-input" type="file" accept="application/json" onchange="importJson(event)">
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+    <section class="preview-card">
+      <div class="print-tools">
+        <h2>印刷</h2>
+        <label class="checkline"><input id="printAgenda" type="checkbox" checked> 1枚目 会議レジュメを印刷する</label>
+        <label class="checkline"><input id="printReport" type="checkbox" checked> 2枚目 行事一覧を印刷する</label>
+        <div class="btns">
+          <button type="button" onclick="preparePrint()">選択した資料を印刷</button>
+        </div>
+        <div class="help">ブラウザの印刷画面で「ヘッダーとフッター」をオフにすると、余計なURLや日付が入りません。</div>
+      </div>
+
+      <div id="printArea">
+        <article id="agendaPaper" class="paper">
+          <h2 id="pAgendaTitle"></h2>
+          <div class="meeting-meta" id="pMeetingMeta"></div>
+          <div id="pAgendaList" class="agenda-list"></div>
+        </article>
+
+        <article id="reportPaper" class="paper">
+          <h2 id="pReportTitle"></h2>
+          <div class="subhead" id="pPeriod"></div>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th style="width:8%">月</th>
+                <th style="width:8%">日</th>
+                <th style="width:8%">曜</th>
+                <th style="width:10%">時間</th>
+                <th style="width:34%">行事</th>
+                <th style="width:16%">参加者</th>
+                <th style="width:16%">備考</th>
+              </tr>
+            </thead>
+            <tbody id="pEventRows"></tbody>
+          </table>
+          <div class="signatures">
+            <div class="notes-block" id="pElection"></div>
+            <div class="notes-block" id="pNames"></div>
+          </div>
+          <div class="notes-block" id="pConfirm"></div>
+        </article>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const STORE_KEY = 'suiganji_joseikai_kaimu_report_v1';
+const weekdays = ['日','月','火','水','木','金','土'];
+let agendas = [];
+let events = [];
+
+function reiwaToGregorianYear(r) { return 2018 + Number(r); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function dateStr(y,m,d) { return y + '-' + pad(m) + '-' + pad(d); }
+function parseDate(s) { return s ? new Date(s + 'T00:00:00') : null; }
+function weekdayOf(s) {
+  const d = parseDate(s);
+  return d ? weekdays[d.getDay()] : '';
+}
+function jpDate(s) {
+  const d = parseDate(s);
+  if (!d) return '';
+  const gy = d.getFullYear();
+  const reiwa = gy - 2018;
+  return '令和' + reiwa + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日（' + weekdays[d.getDay()] + '）';
+}
+function jpDateNoWeek(s) {
+  const d = parseDate(s);
+  if (!d) return '';
+  const reiwa = d.getFullYear() - 2018;
+  return '令和' + reiwa + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+function monthOf(s) { const d = parseDate(s); return d ? String(d.getMonth()+1) : ''; }
+function dayOf(s) { const d = parseDate(s); return d ? String(d.getDate()) : ''; }
+function safeText(v) { return String(v ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function nl2br(v) { return safeText(v).replace(/\n/g, '<br>'); }
+
+function setupFiscalOptions() {
+  const sel = document.getElementById('fiscalReiwa');
+  sel.innerHTML = '';
+  for (let r=7; r<=12; r++) {
+    const opt = document.createElement('option');
+    opt.value = r;
+    opt.textContent = '令和' + r + '年度';
+    if (r === 8) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', () => {
+    document.getElementById('fiscalLabel').value = '令和' + sel.value + '年度';
+    renderAll();
+  });
+}
+
+function defaultData() {
+  const y = reiwaToGregorianYear(8);
+  return {
+    fiscalReiwa: '8',
+    fiscalLabel: '令和8年度',
+    orgName: '翠巖寺女性会',
+    meetingTitle: '役員会次第',
+    meetingDate: dateStr(y,2,27),
+    meetingTime: '19:00',
+    place: '翠巖寺本堂',
+    periodStart: dateStr(y,4,1),
+    periodEnd: dateStr(y+1,2,27),
+    agendas: [
+      {title:'勤行', body:'正信偈・同朋奉讃式'},
+      {title:'挨拶', body:'住職、会長'},
+      {title:'協議事項', body:'① 女性会会務中間報告並びに長浜第13組女性会会務中間報告について\n\n② 会計中間報告について\n\n③ 令和8年度役員改選について\n　・正・副会長（会計）・副会長\n　・長浜第13組女性会会員選出　令和8年7月1日〜令和10年6月30日の期間\n\n④ ◯◯◯について\n\n⑤ その他'},
+      {title:'恩徳讃', body:''}
+    ],
+    events: [
+      {date:dateStr(y,4,17), time:'14:00', title:'新年度門徒役員会', participants:'女性会役員一同', note:''},
+      {date:dateStr(y,4,17), time:'', title:'新年度女性会役員会', participants:'', note:''},
+      {date:dateStr(y,5,4), time:'10:00', title:'花まつり', participants:'会員', note:''},
+      {date:dateStr(y,8,1), time:'8:00', title:'おみがき（盆前）', participants:'会員', note:''},
+      {date:dateStr(y,8,15), time:'10:00', title:'盂蘭盆会（日中勤行）', participants:'', note:''},
+      {date:dateStr(y,9,25), time:'10:00', title:'秋季永代経（午前の部）', participants:'役員2名', note:''},
+      {date:dateStr(y,9,25), time:'14:00', title:'秋季永代経（午後の部）', participants:'役員2名', note:''},
+      {date:dateStr(y,11,28), time:'8:00', title:'おみがき（報恩講前）', participants:'会員', note:''},
+      {date:dateStr(y,12,4), time:'8:00', title:'報恩講（準備）', participants:'', note:''},
+      {date:dateStr(y,12,4), time:'14:00', title:'報恩講（逮夜勤行）', participants:'会員', note:''},
+      {date:dateStr(y,12,4), time:'19:30', title:'報恩講（初夜勤行）', participants:'', note:''},
+      {date:dateStr(y,12,5), time:'7:30', title:'報恩講（晨朝勤行）', participants:'', note:''},
+      {date:dateStr(y,12,5), time:'10:30', title:'報恩講（日中勤行、お斎、御浚勤行）', participants:'', note:''},
+      {date:dateStr(y+1,2,13), time:'10:00', title:'女性会役員会', participants:'役員3名', note:''},
+      {date:dateStr(y+1,2,27), time:'19:00', title:'女性会役員会', participants:'新旧役員6名、長浜第13組役員2名', note:''}
+    ],
+    electionText: document.getElementById('electionText')?.value || '',
+    kumiOfficerTitle: document.getElementById('kumiOfficerTitle')?.value || '長浜第13組女性会役員',
+    kumiOfficerTerm: document.getElementById('kumiOfficerTerm')?.value || '任期　令和8年7月1日〜令和10年6月30日',
+    kumiOfficerNames: document.getElementById('kumiOfficerNames')?.value || '（　　　　　）\n（　　　　　）',
+    namesText: document.getElementById('namesText')?.value || '（敬称略）\n１組役員　（　　　　　）\n２組役員　（　　　　　）\n３組役員　（　　　　　）',
+    confirmText: document.getElementById('confirmText')?.value || ''
+  };
+}
+
+function fillForm(data) {
+  ['fiscalReiwa','fiscalLabel','orgName','meetingTitle','meetingDate','meetingTime','place','periodStart','periodEnd','electionText','kumiOfficerTitle','kumiOfficerTerm','kumiOfficerNames','namesText','confirmText'].forEach(id => {
+    if (data[id] !== undefined) document.getElementById(id).value = data[id];
+  });
+  agendas = Array.isArray(data.agendas) ? data.agendas : [];
+  events = Array.isArray(data.events) ? data.events : [];
+  renderEditors();
+  renderAll();
+}
+function collectData() {
+  return {
+    fiscalReiwa: document.getElementById('fiscalReiwa').value,
+    fiscalLabel: document.getElementById('fiscalLabel').value,
+    orgName: document.getElementById('orgName').value,
+    meetingTitle: document.getElementById('meetingTitle').value,
+    meetingDate: document.getElementById('meetingDate').value,
+    meetingTime: document.getElementById('meetingTime').value,
+    place: document.getElementById('place').value,
+    periodStart: document.getElementById('periodStart').value,
+    periodEnd: document.getElementById('periodEnd').value,
+    agendas,
+    events,
+    electionText: document.getElementById('electionText').value,
+    kumiOfficerTitle: document.getElementById('kumiOfficerTitle').value,
+    kumiOfficerTerm: document.getElementById('kumiOfficerTerm').value,
+    kumiOfficerNames: document.getElementById('kumiOfficerNames').value,
+    namesText: document.getElementById('namesText').value,
+    confirmText: document.getElementById('confirmText').value
+  };
+}
+
+function autoResize(el) {
+  if (!el || el.tagName !== 'TEXTAREA') return;
+  el.style.height = 'auto';
+  el.style.height = Math.max(el.scrollHeight, 72) + 'px';
+}
+function autoResizeAll() {
+  document.querySelectorAll('textarea').forEach(autoResize);
+}
+function eventSortValue(e) {
+  return e && e.date ? e.date : '9999-12-31';
+}
+function timeSortValue(e) {
+  return e && e.time ? e.time : '99:99';
+}
+function sortEvents() {
+  events.sort((a, b) => {
+    const dateDiff = eventSortValue(a).localeCompare(eventSortValue(b));
+    if (dateDiff !== 0) return dateDiff;
+    const timeDiff = timeSortValue(a).localeCompare(timeSortValue(b));
+    if (timeDiff !== 0) return timeDiff;
+    return String(a.title || '').localeCompare(String(b.title || ''), 'ja');
+  });
+}
+function sortEventsAndRender() {
+  sortEvents();
+  renderEditors();
+  renderAll();
+  setStatus('行事予定表を日付順に並び替えました。');
+}
+
+function renderEditors() {
+  const abody = document.querySelector('#agendaEditor tbody');
+  abody.innerHTML = '';
+  agendas.forEach((a, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="center">' + (i+1) + '</td>' +
+      '<td><input value="' + safeText(a.title) + '" oninput="agendas['+i+'].title=this.value; renderAll()"></td>' +
+      '<td><textarea oninput="agendas['+i+'].body=this.value; renderAll()">' + safeText(a.body) + '</textarea></td>' +
+      '<td><button class="small danger" type="button" onclick="removeAgenda('+i+')">削除</button></td>';
+    abody.appendChild(tr);
+  });
+  const ebody = document.querySelector('#eventEditor tbody');
+  ebody.innerHTML = '';
+  sortEvents();
+  events.forEach((e, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><input type="date" value="' + safeText(e.date) + '" onchange="events['+i+'].date=this.value; sortEvents(); renderEditors(); renderAll()"></td>' +
+      '<td class="center">' + safeText(weekdayOf(e.date)) + '</td>' +
+      '<td><input value="' + safeText(e.time) + '" oninput="events['+i+'].time=this.value; renderAll()"></td>' +
+      '<td><textarea oninput="events['+i+'].title=this.value; renderAll()">' + safeText(e.title) + '</textarea></td>' +
+      '<td><textarea oninput="events['+i+'].participants=this.value; renderAll()">' + safeText(e.participants) + '</textarea></td>' +
+      '<td><textarea oninput="events['+i+'].note=this.value; renderAll()">' + safeText(e.note) + '</textarea></td>' +
+      '<td><button class="small danger" type="button" onclick="removeEvent('+i+')">削除</button></td>';
+    ebody.appendChild(tr);
+  });
+  autoResizeAll();
+}
+
+function renderAll() {
+  const org = document.getElementById('orgName').value;
+  const fiscal = document.getElementById('fiscalLabel').value;
+  document.getElementById('pAgendaTitle').textContent = fiscal + '　' + org + '　' + document.getElementById('meetingTitle').value;
+  const md = document.getElementById('meetingDate').value;
+  const time = document.getElementById('meetingTime').value;
+  const place = document.getElementById('place').value;
+  document.getElementById('pMeetingMeta').innerHTML = '日時：' + safeText(jpDate(md)) + (time ? ' ' + safeText(time) + '〜' : '') + '<br>会所：' + safeText(place);
+  const list = document.getElementById('pAgendaList');
+  list.innerHTML = '';
+  agendas.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'agenda-item';
+    div.innerHTML = '<div class="agenda-number">' + (i+1) + '.</div><div><div class="agenda-title">' + safeText(a.title) + '</div><div class="agenda-body">' + nl2br(a.body) + '</div></div>';
+    list.appendChild(div);
+  });
+  document.getElementById('pReportTitle').textContent = fiscal + '　' + org + '会務報告';
+  document.getElementById('pPeriod').textContent = '（' + jpDateNoWeek(document.getElementById('periodStart').value) + '〜' + jpDateNoWeek(document.getElementById('periodEnd').value) + '）';
+  const rows = document.getElementById('pEventRows');
+  rows.innerHTML = '';
+  const sortedEvents = [...events].sort((a, b) => {
+    const dateDiff = eventSortValue(a).localeCompare(eventSortValue(b));
+    if (dateDiff !== 0) return dateDiff;
+    const timeDiff = timeSortValue(a).localeCompare(timeSortValue(b));
+    if (timeDiff !== 0) return timeDiff;
+    return String(a.title || '').localeCompare(String(b.title || ''), 'ja');
+  });
+  sortedEvents.forEach(e => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="center">' + safeText(monthOf(e.date)) + '</td>' +
+      '<td class="center">' + safeText(dayOf(e.date)) + '</td>' +
+      '<td class="center">' + safeText(weekdayOf(e.date)) + '</td>' +
+      '<td class="center">' + safeText(e.time) + '</td>' +
+      '<td>' + nl2br(e.title) + '</td>' +
+      '<td>' + nl2br(e.participants) + '</td>' +
+      '<td>' + nl2br(e.note) + '</td>';
+    rows.appendChild(tr);
+  });
+  const electionParts = [
+    document.getElementById('electionText').value,
+    '',
+    document.getElementById('kumiOfficerTitle').value,
+    document.getElementById('kumiOfficerTerm').value,
+    document.getElementById('kumiOfficerNames').value
+  ];
+  document.getElementById('pElection').innerHTML = nl2br(electionParts.join('\n'));
+  document.getElementById('pNames').innerHTML = nl2br(document.getElementById('namesText').value);
+  document.getElementById('pConfirm').innerHTML = nl2br(document.getElementById('confirmText').value);
+}
+
+function addAgenda() { agendas.push({title:'', body:''}); renderEditors(); renderAll(); }
+function removeAgenda(i) { agendas.splice(i,1); renderEditors(); renderAll(); }
+function resetAgenda() { fillForm({...collectData(), agendas: defaultData().agendas}); }
+function addEvent() { events.push({date:'', time:'', title:'', participants:'', note:''}); sortEvents(); renderEditors(); renderAll(); }
+function removeEvent(i) { events.splice(i,1); sortEvents(); renderEditors(); renderAll(); }
+function resetEvents() { fillForm({...collectData(), events: defaultData().events}); }
+
+function makeRowsFromPeriod() {
+  const start = parseDate(document.getElementById('periodStart').value);
+  const end = parseDate(document.getElementById('periodEnd').value);
+  if (!start || !end || start > end) { setStatus('期間を正しく入力してください。'); return; }
+  const d = new Date(start);
+  while (d <= end) {
+    events.push({date: dateStr(d.getFullYear(), d.getMonth()+1, d.getDate()), time:'', title:'', participants:'', note:''});
+    d.setDate(d.getDate()+1);
+  }
+  sortEvents();
+  renderEditors();
+  renderAll();
+  setStatus('期間の日付を追加しました。不要な行は削除できます。');
+}
+
+function setStatus(msg) {
+  document.getElementById('status').textContent = msg;
+  window.setTimeout(() => { document.getElementById('status').textContent = ''; }, 3500);
+}
+function saveLocal() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(collectData()));
+  setStatus('保存しました。');
+}
+function loadLocal() {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (!raw) { setStatus('保存データがありません。'); return; }
+  fillForm(JSON.parse(raw));
+  setStatus('読み込みました。');
+}
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(collectData(), null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '翠巖寺女性会_会務資料_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importJson(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      fillForm(JSON.parse(reader.result));
+      setStatus('JSONを読み込みました。');
+    } catch (err) {
+      setStatus('JSONを読み込めませんでした。');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function preparePrint() {
+  const a = document.getElementById('agendaPaper');
+  const r = document.getElementById('reportPaper');
+  a.classList.toggle('no-print', !document.getElementById('printAgenda').checked);
+  r.classList.toggle('no-print', !document.getElementById('printReport').checked);
+  renderAll();
+  window.print();
+}
+
+function init() {
+  setupFiscalOptions();
+  const data = defaultData();
+  fillForm(data);
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (!['jsonFile'].includes(el.id)) el.addEventListener('input', renderAll);
+  });
+  document.addEventListener('input', event => {
+    if (event.target && event.target.tagName === 'TEXTAREA') autoResize(event.target);
+  });
+  autoResizeAll();
+}
+init();
+</script>
+</body>
+</html>
